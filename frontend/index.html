@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IUB Image Validator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --iub-blue:       #003865;
+    --iub-blue-light: #004f8c;
+    --iub-blue-dark:  #00243f;
+    --iub-gold:       #c9a84c;
+    --iub-gold-light: #e8c96e;
+    --white:          #ffffff;
+    --off-white:      #f4f6f9;
+    --text-primary:   #0a1628;
+    --text-secondary: #4a5568;
+    --success:        #10b981;
+    --warning:        #f59e0b;
+    --error:          #ef4444;
+    --border:         #dce3ed;
+    --card-shadow:    0 4px 24px rgba(0,56,101,0.10);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--off-white);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--iub-blue);
+    color: white;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 70px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.25);
+  }
+
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .header-logo {
+    width: 42px; height: 42px;
+    background: var(--iub-gold);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--iub-blue-dark);
+    letter-spacing: -0.5px;
+  }
+
+  .header-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.3px;
+  }
+
+  .header-subtitle {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.6);
+    font-weight: 300;
+    margin-top: 1px;
+  }
+
+  .header-nav a {
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    font-size: 0.875rem;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+
+  .header-nav a:hover, .header-nav a.active {
+    background: rgba(255,255,255,0.12);
+    color: white;
+  }
+
+  /* ── Main layout ── */
+  .main-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+  }
+
+  .page-heading {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--iub-blue-dark);
+    margin-bottom: 0.4rem;
+  }
+
+  .page-subheading {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+  }
+
+  /* ── Upload card ── */
+  .upload-card {
+    background: white;
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+
+  .drop-zone {
+    border: 2.5px dashed var(--iub-blue-light);
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    background: linear-gradient(135deg, rgba(0,56,101,0.02) 0%, rgba(201,168,76,0.04) 100%);
+    position: relative;
+    overflow: visible;
+  }
+
+  .drop-zone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,56,101,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--iub-gold);
+    background: rgba(201,168,76,0.05);
+  }
+
+  .drop-zone:hover::before, .drop-zone.dragover::before {
+    opacity: 1;
+  }
+
+  .drop-icon {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--iub-blue), var(--iub-blue-light));
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.25rem;
+    font-size: 1.75rem;
+    box-shadow: 0 8px 24px rgba(0,56,101,0.25);
+    transition: transform 0.2s;
+  }
+
+  .drop-zone:hover .drop-icon {
+    transform: translateY(-3px);
+  }
+
+  .drop-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--iub-blue-dark);
+    margin-bottom: 0.4rem;
+  }
+
+  .drop-hint {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .btn-upload {
+    display: inline-block;
+    background: var(--iub-blue);
+    color: white;
+    padding: 10px 26px;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-upload:hover {
+    background: var(--iub-blue-light);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,56,101,0.3);
+  }
+
+  #file-input { display: none; }
+
+  /* ── Preview area ── */
+  .preview-section {
+    display: none;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    grid-template-columns: 1fr 1fr;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .preview-section.visible { display: grid; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .preview-panel {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .preview-label {
+    background: var(--iub-blue-dark);
+    color: white;
+    padding: 10px 16px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    font-family: 'Syne', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .preview-label .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--iub-gold);
+  }
+
+  .preview-img-wrap {
+    background: #0d1c2e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+    padding: 16px;
+  }
+
+  .preview-img-wrap img {
+    max-width: 100%;
+    max-height: 320px;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+
+  /* ── Processing state ── */
+  .processing-overlay {
+    display: none;
+    text-align: center;
+    padding: 2.5rem;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .processing-overlay.visible { display: block; }
+
+  .spinner {
+    width: 52px; height: 52px;
+    border: 4px solid rgba(0,56,101,0.15);
+    border-top-color: var(--iub-blue);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1.25rem;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .processing-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--iub-blue-dark);
+    margin-bottom: 0.5rem;
+  }
+
+  .processing-steps {
+    list-style: none;
+    text-align: left;
+    max-width: 300px;
+    margin: 1.25rem auto 0;
+  }
+
+  .processing-steps li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    transition: color 0.3s;
+  }
+
+  .processing-steps li .step-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+
+  .processing-steps li.active { color: var(--iub-blue); font-weight: 600; }
+  .processing-steps li.active .step-dot { background: var(--iub-blue); }
+  .processing-steps li.done { color: var(--success); }
+  .processing-steps li.done .step-dot { background: var(--success); }
+
+  /* ── Result card ── */
+  .result-card {
+    display: none;
+    background: white;
+    border-radius: 20px;
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    animation: fadeUp 0.4s ease;
+    margin-bottom: 2rem;
+  }
+
+  .result-card.visible { display: block; }
+
+  .result-header {
+    padding: 1.25rem 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .result-header.accepted  { background: linear-gradient(135deg, #ecfdf5, #d1fae5); }
+  .result-header.corrected { background: linear-gradient(135deg, #fffbeb, #fef3c7); }
+  .result-header.rejected  { background: linear-gradient(135deg, #fef2f2, #fee2e2); }
+
+  .result-status-icon {
+    width: 46px; height: 46px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+  }
+
+  .accepted  .result-status-icon { background: var(--success); }
+  .corrected .result-status-icon { background: var(--warning); }
+  .rejected  .result-status-icon { background: var(--error); }
+
+  .result-status-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .accepted  .result-status-title { color: #065f46; }
+  .corrected .result-status-title { color: #92400e; }
+  .rejected  .result-status-title { color: #991b1b; }
+
+  .result-status-sub {
+    font-size: 0.825rem;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .result-body {
+    padding: 1.75rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .result-images { display: flex; flex-direction: column; gap: 1rem; }
+
+  .img-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .img-box {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .img-box-label {
+    background: var(--iub-blue-dark);
+    color: white;
+    padding: 6px 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  .img-box img {
+    width: 100%;
+    object-fit: cover;
+    display: block;
+    max-height: 200px;
+  }
+
+  /* ── Info grid ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .info-item {
+    background: var(--off-white);
+    border-radius: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+  }
+
+  .info-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .info-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.975rem;
+    font-weight: 700;
+    color: var(--iub-blue-dark);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .badge-male    { background: #dbeafe; color: #1e40af; }
+  .badge-female  { background: #fce7f3; color: #9d174d; }
+  .badge-unknown { background: #f3f4f6; color: #6b7280; }
+
+  /* ── Audit trail ── */
+  .audit-section {
+    margin-top: 1.5rem;
+  }
+
+  .audit-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--iub-blue-dark);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .audit-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .audit-btn {
+    font-size: 0.8rem;
+    color: var(--iub-blue);
+    background: none;
+    border: 1px solid var(--iub-blue);
+    padding: 4px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .audit-btn:hover { background: var(--iub-blue); color: white; }
+
+  .audit-trail { display: none; }
+  .audit-trail.visible { display: block; }
+
+  .audit-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--off-white);
+    font-size: 0.85rem;
+  }
+
+  .audit-step:last-child { border-bottom: none; }
+
+  .audit-step-icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .audit-step-icon.pass     { background: #d1fae5; color: #065f46; }
+  .audit-step-icon.fail     { background: #fee2e2; color: #991b1b; }
+  .audit-step-icon.corrected { background: #fef3c7; color: #92400e; }
+  .audit-step-icon.partial  { background: #e0e7ff; color: #3730a3; }
+  .audit-step-icon.warning  { background: #fef3c7; color: #92400e; }
+  .audit-step-icon.skipped  { background: #f3f4f6; color: #6b7280; }
+
+  .audit-step-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    text-transform: capitalize;
+  }
+
+  .audit-step-msg {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    margin-top: 2px;
+  }
+
+  .audit-step-meta {
+    margin-left: auto;
+    text-align: right;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  /* ── Reset btn ── */
+  .btn-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: white;
+    color: var(--iub-blue);
+    border: 2px solid var(--iub-blue);
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    margin-top: 1rem;
+  }
+
+  .btn-reset:hover {
+    background: var(--iub-blue);
+    color: white;
+  }
+
+  .btn-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--success);
+    color: white;
+    border: 2px solid var(--success);
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-download:hover {
+    background: #059669;
+    border-color: #059669;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16,185,129,0.35);
+  }
+
+  .btn-download.hidden { display: none; }
+  .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 1rem; }
+
+  /* ── Colab card ── */
+  .colab-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.25rem 1.75rem;
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .colab-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, #F9AB00, #E37400);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+
+  .colab-title { font-family: "Syne", sans-serif; font-weight: 700; font-size: 0.9rem; color: var(--iub-blue-dark); }
+  .colab-sub   { font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px; }
+
+  .colab-input {
+    flex: 1;
+    min-width: 280px;
+    padding: 9px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-family: "DM Sans", sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .colab-input:focus { border-color: var(--iub-blue); }
+
+  .btn-colab {
+    background: #F9AB00;
+    color: #1a1a1a;
+    border: none;
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: "DM Sans", sans-serif;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-colab:hover { background: #E37400; color: white; }
+
+  .colab-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .colab-status.connected    { background: #d1fae5; color: #065f46; }
+  .colab-status.disconnected { background: #fee2e2; color: #991b1b; }
+  .colab-status.checking     { background: #e0e7ff; color: #3730a3; }
+
+  /* ── Threshold guide ── */
+  .guide-card {
+    background: white;
+    border-radius: 20px;
+    padding: 1.75rem;
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+
+  .guide-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--iub-blue-dark);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .guide-items {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .guide-item {
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+    border: 1.5px solid;
+  }
+
+  .guide-item.good    { border-color: #10b981; background: #ecfdf5; }
+  .guide-item.bad     { border-color: #ef4444; background: #fef2f2; }
+  .guide-item.warning { border-color: #f59e0b; background: #fffbeb; }
+
+  .guide-item-icon { font-size: 1.75rem; margin-bottom: 0.5rem; }
+
+  .guide-item-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+
+  .guide-item.good    .guide-item-title { color: #065f46; }
+  .guide-item.bad     .guide-item-title { color: #991b1b; }
+  .guide-item.warning .guide-item-title { color: #92400e; }
+
+  .guide-item-desc { font-size: 0.75rem; color: var(--text-secondary); }
+
+  @media (max-width: 768px) {
+    .preview-section { grid-template-columns: 1fr; }
+    .result-body     { grid-template-columns: 1fr; }
+    .info-grid       { grid-template-columns: 1fr 1fr; }
+    .guide-items     { grid-template-columns: 1fr; }
+    .img-compare     { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-brand">
+    <div class="header-logo">IUB</div>
+    <div>
+      <div class="header-title">Image Validator</div>
+      <div class="header-subtitle">Staff Photo Verification System</div>
+    </div>
+  </div>
+  <nav class="header-nav">
+    <a href="/" class="active">Upload</a>
+    <a href="/dashboard">Dashboard</a>
+  </nav>
+</header>
+
+<div class="main-container">
+  <div class="page-heading">Staff Photo Validation</div>
+  <p class="page-subheading">Upload a staff photo to validate and process it to IUB passport standards.</p>
+
+
+
+  <!-- Threshold Guide -->
+  <div class="guide-card">
+    <div class="guide-title">📋 Photo Requirements</div>
+    <div class="guide-items">
+      <div class="guide-item good">
+        <div class="guide-item-icon">✅</div>
+        <div class="guide-item-title">Accepted</div>
+        <div class="guide-item-desc">Face + chest/shoulders visible. Passport-style framing.</div>
+      </div>
+      <div class="guide-item warning">
+        <div class="guide-item-icon">✂️</div>
+        <div class="guide-item-title">Auto-Corrected</div>
+        <div class="guide-item-desc">Full body or head-only — system will crop or extend to standard.</div>
+      </div>
+      <div class="guide-item bad">
+        <div class="guide-item-icon">❌</div>
+        <div class="guide-item-title">Rejected</div>
+        <div class="guide-item-desc">No human detected, or no face visible in the image.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Card -->
+  <div class="upload-card" id="upload-card">
+    <div class="drop-zone" id="drop-zone">
+      <div class="drop-icon">📷</div>
+      <div class="drop-title">Drop your photo here</div>
+      <div class="drop-hint">JPEG, PNG or WEBP · Max 10MB · Face must be clearly visible</div>
+    </div>
+    <div style="text-align:center; margin-top:1rem;">
+      <input type="file" id="file-input" accept="image/*" style="display:none;">
+      <button class="btn-upload" id="browse-btn" type="button" style="cursor:pointer;">
+        📁 Browse Files
+      </button>
+    </div>
+
+    <!-- Processing state -->
+    <div class="processing-overlay" id="processing-overlay">
+      <div class="spinner"></div>
+      <div class="processing-title">Analysing your photo...</div>
+      <p style="color:var(--text-secondary); font-size:0.875rem;">This may take 20–60 seconds on CPU</p>
+      <ul class="processing-steps" id="processing-steps">
+        <li id="step-human"><span class="step-dot"></span>Human detection</li>
+        <li id="step-gender"><span class="step-dot"></span>Gender detection</li>
+        <li id="step-threshold"><span class="step-dot"></span>Threshold analysis</li>
+        <li id="step-correction"><span class="step-dot"></span>Image correction</li>
+        <li id="step-bg"><span class="step-dot"></span>Background processing</li>
+        <li id="step-features"><span class="step-dot"></span>Feature extraction</li>
+      </ul>
+    </div>
+
+    <!-- Preview -->
+    <div class="preview-section" id="preview-section">
+      <div class="preview-panel">
+        <div class="preview-label"><span class="dot"></span>Original Photo</div>
+        <div class="preview-img-wrap">
+          <img id="preview-original" src="" alt="Original">
+        </div>
+      </div>
+      <div class="preview-panel">
+        <div class="preview-label"><span class="dot"></span>Processed Result</div>
+        <div class="preview-img-wrap" id="preview-processed-wrap">
+          <img id="preview-processed" src="" alt="Processed" style="display:none;">
+          <span style="color:rgba(255,255,255,0.3); font-size:0.875rem;" id="pending-label">Awaiting processing...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Card -->
+  <div class="result-card" id="result-card">
+    <div class="result-header" id="result-header">
+      <div class="result-status-icon" id="result-icon"></div>
+      <div>
+        <div class="result-status-title" id="result-title"></div>
+        <div class="result-status-sub" id="result-sub"></div>
+      </div>
+    </div>
+
+    <div class="result-body">
+      <div class="result-images">
+        <div class="img-compare" id="img-compare"></div>
+      </div>
+
+      <div>
+        <div class="info-grid" id="info-grid"></div>
+
+        <div class="audit-section" id="audit-section" style="display:none;">
+          <div class="audit-title">
+            Audit Trail
+            <button class="audit-btn" onclick="toggleAudit()">Show Steps</button>
+          </div>
+          <div class="audit-trail" id="audit-trail"></div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn-reset" onclick="resetForm()">↺ Validate Another Photo</button>
+          <a id="download-btn" class="btn-download hidden" href="#" download="iub_processed_photo.png">⬇ Download Photo</a>
+          <button id="reprocess-btn" class="btn-reset hidden" style="border-color:#f59e0b;color:#f59e0b;" onclick="reprocessImage()">🔄 Reprocess</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+let currentRecordId = null;
+
+// ── Drag & Drop ────────────────────────────────────────────────────────────────
+const dropZone  = document.getElementById('drop-zone');
+const fileInput  = document.getElementById('file-input');
+const browseBtn  = document.getElementById('browse-btn');
+
+// Browse button — completely outside drop zone so no interference
+browseBtn.onclick = function() {
+  fileInput.value = '';
+  fileInput.click();
+  return false;
+};
+
+// File selected via dialog
+fileInput.onchange = function() {
+  if (fileInput.files && fileInput.files.length > 0) {
+    handleFile(fileInput.files[0]);
+  }
+};
+
+// Drag & drop on drop zone
+dropZone.addEventListener('dragover', function(e) {
+  e.preventDefault();
+  dropZone.classList.add('dragover');
+});
+dropZone.addEventListener('dragleave', function() {
+  dropZone.classList.remove('dragover');
+});
+dropZone.addEventListener('drop', function(e) {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) handleFile(file);
+});
+
+// ── Handle file ────────────────────────────────────────────────────────────────
+async function handleFile(file) {
+  lastFile = file;  // store for reprocess
+
+  // Hide browse button and drop zone
+  document.getElementById('browse-btn').style.display = 'none';
+  dropZone.style.display = 'none';
+
+  // Show original preview
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('preview-original').src = e.target.result;
+    document.getElementById('preview-section').classList.add('visible');
+  };
+  reader.readAsDataURL(file);
+
+  // Hide drop zone, show processing
+  dropZone.style.display = 'none';
+  document.getElementById('processing-overlay').classList.add('visible');
+
+  // Animate steps
+  animateSteps();
+
+  // Upload to API
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const resp = await fetch(`${API}/api/validate`, { method: 'POST', body: formData });
+    const data = await resp.json();
+    showResult(data);
+  } catch (err) {
+    showError('Network error: ' + err.message);
+  }
+}
+
+// ── Step animation ─────────────────────────────────────────────────────────────
+const STEP_IDS = ['step-human','step-gender','step-threshold','step-correction','step-bg','step-features'];
+let stepIdx = 0;
+let stepTimer;
+
+function animateSteps() {
+  stepIdx = 0;
+  STEP_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('active','done');
+  });
+  advanceStep();
+}
+
+function advanceStep() {
+  if (stepIdx < STEP_IDS.length) {
+    if (stepIdx > 0) document.getElementById(STEP_IDS[stepIdx-1]).classList.replace('active','done');
+    document.getElementById(STEP_IDS[stepIdx]).classList.add('active');
+    stepIdx++;
+    stepTimer = setTimeout(advanceStep, 4000);
+  }
+}
+
+// ── Show result ────────────────────────────────────────────────────────────────
+function showResult(data) {
+  clearTimeout(stepTimer);
+  STEP_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('active');
+    if (data.status !== 'rejected') el.classList.add('done');
+  });
+
+  // Hide processing
+  document.getElementById('processing-overlay').classList.remove('visible');
+
+  // Show processed image
+  if (data.processed_image) {
+    document.getElementById('preview-processed').src = data.processed_image;
+    document.getElementById('preview-processed').style.display = 'block';
+    document.getElementById('pending-label').style.display = 'none';
+
+    // Wire download button
+    const dlBtn = document.getElementById('download-btn');
+    dlBtn.href = data.processed_image;
+    dlBtn.download = `iub_photo_${data.record_id || 'processed'}.png`;
+    // Download — only for accepted/corrected
+    if (data.status !== 'rejected') {
+      dlBtn.classList.remove('hidden');
+    } else {
+      dlBtn.classList.add('hidden');
+    }
+    // Reprocess — always show
+    document.getElementById('reprocess-btn').classList.remove('hidden');
+  }
+
+  // Build result card
+  const card   = document.getElementById('result-card');
+  const header = document.getElementById('result-header');
+  const icon   = document.getElementById('result-icon');
+  const title  = document.getElementById('result-title');
+  const sub    = document.getElementById('result-sub');
+
+  header.className = `result-header ${data.status}`;
+
+  const icons   = { accepted:'✅', corrected:'⚙️', rejected:'❌' };
+  const titles  = { accepted:'Photo Accepted', corrected:'Photo Auto-Corrected', rejected:'Photo Rejected' };
+  const subs    = {
+    accepted:  'Image meets IUB passport threshold. Background replaced.',
+    corrected: `Image was corrected (${data.action_taken || 'adjusted'}). Ready for use.`,
+    rejected:  data.reason || 'Image does not meet minimum requirements.',
+  };
+
+  icon.textContent  = icons[data.status]  || '❓';
+  title.textContent = titles[data.status] || data.status.toUpperCase();
+  sub.textContent   = subs[data.status]   || '';
+
+  // Info grid
+  const infoGrid = document.getElementById('info-grid');
+  infoGrid.innerHTML = '';
+
+  const infoItems = [
+    { label: 'Record ID',      value: `#${data.record_id}` },
+    { label: 'Status',         value: data.status?.toUpperCase() },
+    { label: 'Gender',         value: data.gender, badge: data.gender },
+    { label: 'Confidence',     value: data.gender_confidence || '—' },
+    { label: 'Est. Age',       value: data.estimated_age ? `~${Math.round(data.estimated_age)} yrs` : '—' },
+    { label: 'Emotion',        value: data.dominant_emotion || '—' },
+    { label: 'Threshold',      value: data.threshold_status || '—' },
+    { label: 'Processing',     value: `${data.processing_time_ms || '—'}ms` },
+  ];
+
+  infoItems.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'info-item';
+    let valHtml = `<div class="info-value">${item.value || '—'}</div>`;
+    if (item.badge) {
+      const badgeClass = { Male:'badge-male', Female:'badge-female' }[item.badge] || 'badge-unknown';
+      valHtml = `<span class="badge ${badgeClass}">${item.value}</span>`;
+    }
+    div.innerHTML = `<div class="info-label">${item.label}</div>${valHtml}`;
+    infoGrid.appendChild(div);
+  });
+
+  // Fetch and show audit trail
+  if (data.record_id) {
+    currentRecordId = data.record_id;
+    loadAuditTrail(data.record_id);
+  }
+
+  card.classList.add('visible');
+}
+
+// ── Audit trail ────────────────────────────────────────────────────────────────
+async function loadAuditTrail(recordId) {
+  try {
+    const resp = await fetch(`${API}/api/records/${recordId}`);
+    const data = await resp.json();
+
+    const trail   = document.getElementById('audit-trail');
+    const section = document.getElementById('audit-section');
+
+    if (!data.audit_trail?.length) return;
+    section.style.display = 'block';
+    trail.innerHTML = '';
+
+    const stepIcons = {
+      human_detection:       '👤',
+      gender_detection:      '⚥',
+      threshold_check:       '📐',
+      image_correction:      '✂️',
+      background_processing: '🎨',
+      feature_extraction:    '🔬',
+      pipeline_complete:     '🏁',
+      decode:                '📂',
+    };
+
+    data.audit_trail.forEach(step => {
+      const div = document.createElement('div');
+      div.className = 'audit-step';
+
+      const ms = step.duration_ms ? `${Math.round(step.duration_ms)}ms` : '';
+      const conf = step.confidence ? ` · ${(step.confidence*100).toFixed(1)}%` : '';
+
+      div.innerHTML = `
+        <div class="audit-step-icon ${step.result}">${stepIcons[step.step] || '•'}</div>
+        <div style="flex:1">
+          <div class="audit-step-name">${step.step.replace(/_/g,' ')}</div>
+          <div class="audit-step-msg">${step.message}</div>
+        </div>
+        <div class="audit-step-meta">${ms}${conf}</div>
+      `;
+      trail.appendChild(div);
+    });
+  } catch(e) {
+    console.warn('Could not load audit trail', e);
+  }
+}
+
+function toggleAudit() {
+  const trail = document.getElementById('audit-trail');
+  const btn   = document.querySelector('.audit-btn');
+  const vis   = trail.classList.toggle('visible');
+  btn.textContent = vis ? 'Hide Steps' : 'Show Steps';
+}
+
+function showError(msg) {
+  document.getElementById('processing-overlay').classList.remove('visible');
+  showResult({ status: 'rejected', reason: msg, record_id: null });
+}
+
+// ── PicsArt Key ──────────────────────────────────────────────────────────────
+async function setPicsartKey() {
+  const key   = document.getElementById('picsart-key-input').value.trim();
+  const badge = document.getElementById('picsart-status-badge');
+  if (!key) { alert('Please paste your PicsArt API key'); return; }
+
+  badge.className   = 'colab-status checking';
+  badge.textContent = '⏳ Setting...';
+
+  try {
+    const resp = await fetch('/api/set-picsart-key', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({key})
+    });
+    if (resp.ok) {
+      badge.className   = 'colab-status connected';
+      badge.textContent = '🟢 BG Removal Active';
+      document.getElementById('picsart-key-input').value = '••••••••';
+    } else {
+      badge.className   = 'colab-status disconnected';
+      badge.textContent = '🔴 Failed';
+    }
+  } catch(e) {
+    badge.className   = 'colab-status disconnected';
+    badge.textContent = '🔴 Error';
+  }
+}
+
+// ── Reprocess ─────────────────────────────────────────────────────────────────
+let lastFile = null;
+
+async function reprocessImage() {
+  if (!lastFile) { alert('No image to reprocess'); return; }
+  document.getElementById('result-card').classList.remove('visible');
+  document.getElementById('reprocess-btn').classList.add('hidden');
+  document.getElementById('download-btn').classList.add('hidden');
+  document.getElementById('reprocess-btn').classList.add('hidden');
+  document.getElementById('processing-overlay').classList.add('visible');
+  document.getElementById('preview-processed').style.display = 'none';
+  document.getElementById('pending-label').style.display    = 'block';
+  animateSteps();
+  const formData = new FormData();
+  formData.append('file', lastFile);
+  try {
+    const resp = await fetch('/api/validate', { method: 'POST', body: formData });
+    const data = await resp.json();
+    showResult(data);
+  } catch(err) {
+    showError('Reprocess failed: ' + err.message);
+  }
+}
+
+// ── Colab Connect ────────────────────────────────────────────────────────────
+async function connectColab() {
+  const url   = document.getElementById('colab-url-input').value.trim();
+  const badge = document.getElementById('colab-status-badge');
+  if (!url) { alert('Please paste your ngrok URL'); return; }
+
+  badge.className = 'colab-status checking';
+  badge.textContent = '⏳ Checking...';
+
+  try {
+    const resp = await fetch('/api/set-colab-url', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({url})
+    });
+
+    // Check actual status
+    const status = await fetch('/api/colab-status').then(r => r.json());
+    if (status.connected) {
+      badge.className = 'colab-status connected';
+      badge.textContent = '🟢 SDXL Connected';
+    } else {
+      badge.className = 'colab-status disconnected';
+      badge.textContent = '🔴 Cannot Reach Colab';
+    }
+  } catch(e) {
+    badge.className = 'colab-status disconnected';
+    badge.textContent = '🔴 Error';
+  }
+}
+
+// Check Colab status on page load
+async function checkColabOnLoad() {
+  try {
+    const status = await fetch('/api/colab-status').then(r => r.json());
+    const badge  = document.getElementById('colab-status-badge');
+    if (status.connected) {
+      badge.className = 'colab-status connected';
+      badge.textContent = '🟢 SDXL Connected';
+      document.getElementById('colab-url-input').value = status.url || '';
+    }
+  } catch(e) {}
+}
+checkColabOnLoad();
+
+// ── Reset ──────────────────────────────────────────────────────────────────────────
+function resetForm() {
+  document.getElementById('result-card').classList.remove('visible');
+  document.getElementById('preview-section').classList.remove('visible');
+  document.getElementById('processing-overlay').classList.remove('visible');
+  dropZone.style.display = 'block';
+  document.getElementById('browse-btn').style.display = 'inline-block';
+  document.getElementById('audit-trail').classList.remove('visible');
+  document.getElementById('audit-section').style.display = 'none';
+  document.getElementById('preview-processed').style.display = 'none';
+  document.getElementById('pending-label').style.display = 'block';
+  document.getElementById('download-btn').classList.add('hidden');
+  document.getElementById('reprocess-btn').classList.add('hidden');
+  fileInput.value = '';
+  currentRecordId = null;
+}
+</script>
+</body>
+</html>

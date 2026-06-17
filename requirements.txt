@@ -1,0 +1,34 @@
+# ── Web Framework ──────────────────────────────────────────────────────────────
+fastapi==0.111.0
+uvicorn==0.30.1
+python-multipart==0.0.9
+aiofiles==23.2.1
+
+# ── Database ───────────────────────────────────────────────────────────────────
+sqlalchemy==2.0.30
+
+# ── Image Processing ───────────────────────────────────────────────────────────
+opencv-python==4.9.0.80
+pillow==9.5.0
+numpy==1.26.4
+
+# ── AI / ML Models ─────────────────────────────────────────────────────────────
+mediapipe==0.10.14
+ultralytics==8.2.18
+simple-lama-inpainting==0.1.2
+
+# ── Gender / Age Detection ─────────────────────────────────────────────────────
+deepface==0.0.93
+tf-keras
+
+# ── Background Removal (local, best for abayas/dark clothing) ─────────────────
+# rembg uses u2net_human_seg model (~180MB, auto-downloads on first run)
+# Works much better than PicsArt for dark abaya, hijab, and modest dress
+rembg==2.0.57
+onnxruntime==1.18.0
+
+# ── HTTP Requests (PicsArt API fallback) ───────────────────────────────────────
+requests==2.31.0
+
+# ── Protobuf (must be 4.25.3 for MediaPipe compatibility) ─────────────────────
+protobuf==4.25.3

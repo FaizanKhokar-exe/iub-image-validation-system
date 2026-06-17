@@ -1,0 +1,17 @@
+# Virtual environment
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+
+# Generated images
+storage/uploads/
+storage/processed/
+
+# Optional
+*.log
